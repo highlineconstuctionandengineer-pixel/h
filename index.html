@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High Vision Construction | Reference Number Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Brand Header -->
+    <header class="bg-slate-900 text-white shadow-lg border-b-4 border-amber-500">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-amber-500 text-slate-900 p-2.5 rounded-lg font-bold text-xl shadow-inner">
+                    <i class="fa-solid fa-helmet-safety"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">HIGH VISION CONSTRUCTION</h1>
+                    <p class="text-xs text-slate-400 uppercase tracking-widest font-medium">Official Document Reference Generator</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3 text-sm">
+                <span class="bg-slate-800 text-amber-400 px-3 py-1.5 rounded-full border border-slate-700 font-medium">
+                    <i class="fa-regular fa-calendar mr-1.5"></i><span id="headerDate"></span>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Column: Generator Controls -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center">
+                        <i class="fa-solid fa-sliders text-amber-500 mr-2"></i> Configure Reference
+                    </h2>
+
+                    <form id="refForm" class="space-y-4">
+                        <!-- Document Category -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Document Category</label>
+                            <select id="docCategory" class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
+                                <optgroup label="Official & Administration">
+                                    <option value="LTR" data-format="slash-year">General Official Letter (LTR)</option>
+                                    <option value="ADM" data-format="slash-year">Office Memo / Notice (ADM)</option>
+                                    <option value="HR" data-format="slash-year">HR / Offer / Experience Letter (HR)</option>
+                                </optgroup>
+                                <optgroup label="Finance & Commercial">
+                                    <option value="QTN" data-format="slash-mmyy">Quotation / BOQ Estimate (QTN)</option>
+                                    <option value="INV" data-format="slash-mmyy">Tax Invoice / Payment Bill (INV)</option>
+                                    <option value="WO" data-format="slash-year">Work Order / Sub-Contract (WO)</option>
+                                    <option value="PO" data-format="slash-mmyy">Purchase Order (PO)</option>
+                                    <option value="RCP" data-format="slash-mmyy">Payment Receipt (RCP)</option>
+                                </optgroup>
+                                <optgroup label="Construction Site & Engineering">
+                                    <option value="SI" data-format="dash-site">Site Instruction (SI)</option>
+                                    <option value="RFI" data-format="dash-site">Request for Information (RFI)</option>
+                                    <option value="SUB" data-format="dash-site">Material Submittal (SUB)</option>
+                                    <option value="WIR" data-format="dash-site">Work Inspection Request (WIR)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <!-- Project / Site Code (Conditional visibility for Site docs, optional for others) -->
+                        <div id="siteCodeContainer" class="hidden">
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">
+                                Project / Site Code <span class="text-xs font-normal text-slate-500">(e.g., RWP01, ISB02)</span>
+                            </label>
+                            <input type="text" id="siteCode" value="RWP01" maxlength="10" placeholder="SITE" 
+                                class="w-full uppercase rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
+                        </div>
+
+                        <!-- Date & Sequence Row -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Document Date</label>
+                                <input type="date" id="docDate" 
+                                    class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Sequence No.</label>
+                                <input type="number" id="seqNum" min="1" max="99999" value="1" 
+                                    class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
+                            </div>
+                        </div>
+
+                        <!-- Recipient / Project Note for Logging -->
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">
+                                Issued To / Subject <span class="text-xs font-normal text-slate-500">(For your log)</span>
+                            </label>
+                            <input type="text" id="issuedTo" placeholder="e.g., Bahria Town Phase 8 / Mr. Ahmed" 
+                                class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
+                        </div>
+
+                        <!-- Live Preview Box -->
+                        <div class="bg-slate-900 rounded-xl p-4 text-center border border-slate-800 mt-4">
+                            <span class="text-xs uppercase tracking-wider text-slate-400 block mb-1">Live Reference Preview</span>
+                            <div id="livePreview" class="mono-font text-xl sm:text-2xl font-bold text-amber-400 tracking-wide select-all">
+                                HVC/LTR/2026/001
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <button type="button" id="copyBtn" 
+                                class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 px-4 rounded-xl border border-slate-300 transition active:scale-95">
+                                <i class="fa-regular fa-copy"></i> Copy Only
+                            </button>
+                            <button type="submit" 
+                                class="flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2.5 px-4 rounded-xl shadow-sm transition active:scale-95">
+                                <i class="fa-solid fa-plus"></i> Generate & Log
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Generated Log & Export -->
+            <div class="lg:col-span-7 flex flex-col">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex-grow flex flex-col">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900 flex items-center">
+                                <i class="fa-solid fa-list-check text-amber-500 mr-2"></i> Reference Register Log
+                            </h2>
+                            <p class="text-xs text-slate-500">Saved automatically in your browser's local storage</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="exportCsvBtn" class="text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-csv"></i> Export CSV
+                            </button>
+                            <button id="clearLogBtn" class="text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-trash-can"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Table Container -->
+                    <div class="overflow-x-auto flex-grow border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-semibold">
+                                    <th class="py-3 px-4">Reference No.</th>
+                                    <th class="py-3 px-4">Date</th>
+                                    <th class="py-3 px-4">Type</th>
+                                    <th class="py-3 px-4">Issued To / Subject</th>
+                                    <th class="py-3 px-4 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Rows injected via JS -->
+                            </tbody>
+                        </table>
+                        
+                        <!-- Empty State -->
+                        <div id="emptyState" class="py-12 text-center text-slate-400">
+                            <i class="fa-regular fa-folder-open text-3xl mb-2 block text-slate-300"></i>
+                            <p class="text-sm font-medium text-slate-500">No reference numbers generated yet.</p>
+                            <p class="text-xs mt-1">Click "Generate & Log" to record and auto-increment your sequence.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMsg" class="text-sm font-medium">Copied to clipboard!</span>
+    </div>
+
+    <script>
+        /**
+         * High Vision Construction - Reference Number Generator Logic
+         * Built for static hosting (GitHub Pages) with LocalStorage persistence.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM Elements
+            const docCategory = document.getElementById('docCategory');
+            const siteCodeContainer = document.getElementById('siteCodeContainer');
+            const siteCodeInput = document.getElementById('siteCode');
+            const docDateInput = document.getElementById('docDate');
+            const seqNumInput = document.getElementById('seqNum');
+            const issuedToInput = document.getElementById('issuedTo');
+            const livePreview = document.getElementById('livePreview');
+            const refForm = document.getElementById('refForm');
+            const copyBtn = document.getElementById('copyBtn');
+            const logTableBody = document.getElementById('logTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const exportCsvBtn = document.getElementById('exportCsvBtn');
+            const clearLogBtn = document.getElementById('clearLogBtn');
+            const headerDate = document.getElementById('headerDate');
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+
+            // Storage Keys
+            const STORAGE_LOGS_KEY = 'hvc_ref_logs_v1';
+            const STORAGE_SEQ_KEY = 'hvc_ref_sequences_v1';
+
+            // State
+            let logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY)) || [];
+            let sequences = JSON.parse(localStorage.getItem(STORAGE_SEQ_KEY)) || {};
+
+            // Initialize Today's Date
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            docDateInput.value = `${yyyy}-${mm}-${dd}`;
+            headerDate.textContent = today.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+            // Helper: Show Toast Notification
+            function showToast(message) {
+                toastMsg.textContent = message;
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 2500);
+            }
+
+            // Helper: Copy Text to Clipboard
+            async function copyText(text) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    showToast(`Copied: ${text}`);
+                } catch (err) {
+                    // Fallback for older browsers
+                    const temp = document.createElement('textarea');
+                    temp.value = text;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(temp);
+                    showToast(`Copied: ${text}`);
+                }
+            }
+
+            // Format Reference String
+            function buildReferenceString() {
+                const selectedOption = docCategory.options[docCategory.selectedIndex];
+                const code = selectedOption.value;
+                const formatType = selectedOption.getAttribute('data-format');
+                
+                const dateVal = docDateInput.value ? new Date(docDateInput.value) : new Date();
+                const yearFull = dateVal.getFullYear();
+                const yearShort = String(yearFull).slice(-2);
+                const month = String(dateVal.getMonth() + 1).padStart(2, '0');
+                
+                const seq = String(Math.max(1, parseInt(seqNumInput.value) || 1)).padStart(3, '0');
+                const site = (siteCodeInput.value.trim() || 'SITE').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+                if (formatType === 'slash-year') {
+                    // Example: HVC/LTR/2026/001
+                    return `HVC/${code}/${yearFull}/${seq}`;
+                } else if (formatType === 'slash-mmyy') {
+                    // Example: HVC/INV/1126/001
+                    return `HVC/${code}/${month}${yearShort}/${seq}`;
+                } else if (formatType === 'dash-site') {
+                    // Example: HVC-RWP01-SI-001
+                    return `HVC-${site}-${code}-${seq}`;
+                }
+                return `HVC/${code}/${yearFull}/${seq}`;
+            }
+
+            // Update Sequence Input based on selected Category
+            function syncSequenceForCategory() {
+                const selectedOption = docCategory.options[docCategory.selectedIndex];
+                const code = selectedOption.value;
+                const formatType = selectedOption.getAttribute('data-format');
+
+                // Toggle Site Code input visibility
+                if (formatType === 'dash-site') {
+                    siteCodeContainer.classList.remove('hidden');
+                } else {
+                    siteCodeContainer.classList.add('hidden');
+                }
+
+                // Load saved next sequence for this document type
+                const nextSeq = sequences[code] || 1;
+                seqNumInput.value = nextSeq;
+                updatePreview();
+            }
+
+            // Update Live Preview
+            function updatePreview() {
+                livePreview.textContent = buildReferenceString();
+            }
+
+            // Render Table Logs
+            function renderLogs() {
+                logTableBody.innerHTML = '';
+                if (logs.length === 0) {
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+                emptyState.classList.add('hidden');
+
+                logs.forEach((item, index) => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 transition';
+                    tr.innerHTML = `
+                        <td class="py-3 px-4 mono-font font-bold text-slate-800 whitespace-nowrap">${item.ref}</td>
+                        <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${item.date}</td>
+                        <td class="py-3 px-4">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">
+                                ${item.code}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-slate-700 max-w-[180px] truncate" title="${item.subject}">${item.subject || '-'}</td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                            <button onclick="copyLogRef('${item.ref}')" class="text-slate-400 hover:text-amber-600 p-1 transition" title="Copy Reference">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                            <button onclick="deleteLogItem(${index})" class="text-slate-400 hover:text-rose-600 p-1 transition" title="Delete Entry">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </td>
+                    `;
+                    logTableBody.appendChild(tr);
+                });
+            }
+
+            // Global handlers for inline table buttons
+            window.copyLogRef = (ref) => copyText(ref);
+            window.deleteLogItem = (index) => {
+                logs.splice(index, 1);
+                localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
+                renderLogs();
+            };
+
+            // Event Listeners
+            docCategory.addEventListener('change', syncSequenceForCategory);
+            siteCodeInput.addEventListener('input', updatePreview);
+            docDateInput.addEventListener('change', updatePreview);
+            seqNumInput.addEventListener('input', updatePreview);
+
+            copyBtn.addEventListener('click', () => {
+                copyText(buildReferenceString());
+            });
+
+            refForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const refString = buildReferenceString();
+                const code = docCategory.value;
+                const currentSeq = parseInt(seqNumInput.value) || 1;
+
+                // Add to log
+                const newEntry = {
+                    ref: refString,
+                    date: docDateInput.value,
+                    code: code,
+                    subject: issuedToInput.value.trim() || 'General'
+                };
+                logs.unshift(newEntry);
+                localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
+
+                // Auto-increment sequence for this document type
+                sequences[code] = currentSeq + 1;
+                localStorage.setItem(STORAGE_SEQ_KEY, JSON.stringify(sequences));
+                seqNumInput.value = sequences[code];
+
+                // Clear subject input & update UI
+                issuedToInput.value = '';
+                updatePreview();
+                renderLogs();
+                copyText(refString);
+            });
+
+            // Export CSV
+            exportCsvBtn.addEventListener('click', () => {
+                if (logs.length === 0) {
+                    showToast('No logs available to export.');
+                    return;
+                }
+                const headers = ['Reference Number', 'Date', 'Document Type', 'Issued To / Subject'];
+                const rows = logs.map(l => [
+                    `"${l.ref}"`,
+                    `"${l.date}"`,
+                    `"${l.code}"`,
+                    `"${(l.subject || '').replace(/"/g, '""')}"`
+                ]);
+                const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', `HVC_Reference_Log_${yyyy}-${mm}-${dd}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+
+            // Clear Log (Two-step inline confirmation without confirm())
+            let clearPending = false;
+            clearLogBtn.addEventListener('click', () => {
+                if (!clearPending) {
+                    clearPending = true;
+                    clearLogBtn.innerHTML = '<i class="fa-solid fa-exclamation"></i> Click again to confirm';
+                    setTimeout(() => {
+                        clearPending = false;
+                        clearLogBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Clear';
+                    }, 3000);
+                } else {
+                    logs = [];
+                    localStorage.removeItem(STORAGE_LOGS_KEY);
+                    renderLogs();
+                    clearPending = false;
+                    clearLogBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Clear';
+                    showToast('Reference log cleared.');
+                }
+            });
+
+            // Initial Boot
+            syncSequenceForCategory();
+            renderLogs();
+        });
+    </script>
+</body>
+</html>
