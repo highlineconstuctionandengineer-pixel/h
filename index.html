@@ -94,7 +94,7 @@
                             </select>
                         </div>
 
-                        <!-- Project / Site Code (Conditional visibility for Site docs, optional for others) -->
+                        <!-- Project / Site Code (Conditional visibility for Site docs) -->
                         <div id="siteCodeContainer" class="hidden">
                             <label class="block text-sm font-semibold text-slate-700 mb-1">
                                 Project / Site Code <span class="text-xs font-normal text-slate-500">(e.g., RWP01, ISB02)</span>
@@ -117,6 +117,20 @@
                             </div>
                         </div>
 
+                        <!-- Expiry / Validity Period -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-sm font-semibold text-slate-700">Expiry Date <span class="text-xs font-normal text-slate-500">(Optional)</span></label>
+                                <div class="flex gap-1.5">
+                                    <button type="button" data-days="15" class="expiry-preset text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-2 py-0.5 rounded border border-slate-200 transition">+15d</button>
+                                    <button type="button" data-days="30" class="expiry-preset text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-2 py-0.5 rounded border border-slate-200 transition">+30d</button>
+                                    <button type="button" data-days="0" class="expiry-preset text-[11px] bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 px-2 py-0.5 rounded border border-slate-200 transition">None</button>
+                                </div>
+                            </div>
+                            <input type="date" id="expiryDate" 
+                                class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
+                        </div>
+
                         <!-- Recipient / Project Note for Logging -->
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1">
@@ -132,6 +146,7 @@
                             <div id="livePreview" class="mono-font text-xl sm:text-2xl font-bold text-amber-400 tracking-wide select-all">
                                 HVC/LTR/2026/001
                             </div>
+                            <div id="previewExpiryBadge" class="mt-1.5 text-xs text-slate-400 hidden"></div>
                         </div>
 
                         <!-- Action Buttons -->
@@ -176,6 +191,7 @@
                                 <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-semibold">
                                     <th class="py-3 px-4">Reference No.</th>
                                     <th class="py-3 px-4">Date</th>
+                                    <th class="py-3 px-4">Expiry / Status</th>
                                     <th class="py-3 px-4">Type</th>
                                     <th class="py-3 px-4">Issued To / Subject</th>
                                     <th class="py-3 px-4 text-right">Action</th>
@@ -199,6 +215,21 @@
         </div>
     </main>
 
+    <!-- Custom Confirmation Modal (Replaces window.confirm) -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                <h3 class="text-lg font-bold text-slate-900">Clear Register Log?</h3>
+            </div>
+            <p class="text-sm text-slate-600 mb-6">This will delete all saved reference logs from this browser. Your sequence counters will remain intact.</p>
+            <div class="flex justify-end gap-2">
+                <button id="cancelClearBtn" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
+                <button id="confirmClearBtn" class="px-4 py-2 text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition">Yes, Clear All</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
         <i class="fa-solid fa-circle-check text-emerald-400"></i>
@@ -208,15 +239,21 @@
     <script>
         /**
          * High Vision Construction - Reference Number Generator Logic
-         * Built for static hosting (GitHub Pages) with LocalStorage persistence.
+         * Built for offline & static hosting (GitHub Pages) with LocalStorage persistence.
          */
         document.addEventListener('DOMContentLoaded', () => {
+            // Storage Keys
+            const STORAGE_LOGS_KEY = 'hvc_ref_logs_v2';
+            const STORAGE_SEQ_KEY = 'hvc_ref_sequences_v2';
+
             // DOM Elements
             const docCategory = document.getElementById('docCategory');
             const siteCodeContainer = document.getElementById('siteCodeContainer');
             const siteCodeInput = document.getElementById('siteCode');
             const docDateInput = document.getElementById('docDate');
             const seqNumInput = document.getElementById('seqNum');
+            const expiryDateInput = document.getElementById('expiryDate');
+            const previewExpiryBadge = document.getElementById('previewExpiryBadge');
             const issuedToInput = document.getElementById('issuedTo');
             const livePreview = document.getElementById('livePreview');
             const refForm = document.getElementById('refForm');
@@ -225,17 +262,23 @@
             const emptyState = document.getElementById('emptyState');
             const exportCsvBtn = document.getElementById('exportCsvBtn');
             const clearLogBtn = document.getElementById('clearLogBtn');
+            const confirmModal = document.getElementById('confirmModal');
+            const cancelClearBtn = document.getElementById('cancelClearBtn');
+            const confirmClearBtn = document.getElementById('confirmClearBtn');
             const headerDate = document.getElementById('headerDate');
             const toast = document.getElementById('toast');
             const toastMsg = document.getElementById('toastMsg');
 
-            // Storage Keys
-            const STORAGE_LOGS_KEY = 'hvc_ref_logs_v1';
-            const STORAGE_SEQ_KEY = 'hvc_ref_sequences_v1';
-
-            // State
-            let logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY)) || [];
-            let sequences = JSON.parse(localStorage.getItem(STORAGE_SEQ_KEY)) || {};
+            // State initialization
+            let logs = [];
+            let sequences = {};
+            try {
+                logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY)) || [];
+                sequences = JSON.parse(localStorage.getItem(STORAGE_SEQ_KEY)) || {};
+            } catch (e) {
+                logs = [];
+                sequences = {};
+            }
 
             // Initialize Today's Date
             const today = new Date();
@@ -243,83 +286,102 @@
             const mm = String(today.getMonth() + 1).padStart(2, '0');
             const dd = String(today.getDate()).padStart(2, '0');
             docDateInput.value = `${yyyy}-${mm}-${dd}`;
-            headerDate.textContent = today.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            headerDate.textContent = today.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
 
-            // Helper: Show Toast Notification
+            // Show Toast Message
+            let toastTimer;
             function showToast(message) {
                 toastMsg.textContent = message;
                 toast.classList.remove('translate-y-20', 'opacity-0');
-                setTimeout(() => {
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
                     toast.classList.add('translate-y-20', 'opacity-0');
-                }, 2500);
+                }, 2600);
             }
 
-            // Helper: Copy Text to Clipboard
-            async function copyText(text) {
+            // Copy text reliably (works in iFrames and offline files)
+            function copyText(text) {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                document.body.appendChild(tempInput);
+                tempInput.select();
                 try {
-                    await navigator.clipboard.writeText(text);
+                    document.execCommand('copy');
                     showToast(`Copied: ${text}`);
                 } catch (err) {
-                    // Fallback for older browsers
-                    const temp = document.createElement('textarea');
-                    temp.value = text;
-                    document.body.appendChild(temp);
-                    temp.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(temp);
-                    showToast(`Copied: ${text}`);
+                    showToast('Unable to copy automatically.');
                 }
+                document.body.removeChild(tempInput);
             }
 
-            // Format Reference String
+            // Build formatted Reference Number string
             function buildReferenceString() {
                 const selectedOption = docCategory.options[docCategory.selectedIndex];
-                const code = selectedOption.value;
-                const formatType = selectedOption.getAttribute('data-format');
-                
-                const dateVal = docDateInput.value ? new Date(docDateInput.value) : new Date();
-                const yearFull = dateVal.getFullYear();
-                const yearShort = String(yearFull).slice(-2);
-                const month = String(dateVal.getMonth() + 1).padStart(2, '0');
-                
-                const seq = String(Math.max(1, parseInt(seqNumInput.value) || 1)).padStart(3, '0');
-                const site = (siteCodeInput.value.trim() || 'SITE').toUpperCase().replace(/[^A-Z0-9]/g, '');
+                const code = docCategory.value;
+                const format = selectedOption.getAttribute('data-format');
+                const dateVal = docDateInput.value || `${yyyy}-${mm}-${dd}`;
+                const [yearStr, monthStr] = dateVal.split('-');
+                const shortYear = yearStr ? yearStr.slice(-2) : String(yyyy).slice(-2);
+                const seqPadded = String(Math.max(1, parseInt(seqNumInput.value, 10) || 1)).padStart(3, '0');
 
-                if (formatType === 'slash-year') {
-                    // Example: HVC/LTR/2026/001
-                    return `HVC/${code}/${yearFull}/${seq}`;
-                } else if (formatType === 'slash-mmyy') {
-                    // Example: HVC/INV/1126/001
-                    return `HVC/${code}/${month}${yearShort}/${seq}`;
-                } else if (formatType === 'dash-site') {
-                    // Example: HVC-RWP01-SI-001
-                    return `HVC-${site}-${code}-${seq}`;
+                if (format === 'dash-site') {
+                    const cleanSite = (siteCodeInput.value.trim().toUpperCase() || 'SITE').replace(/[^A-Z0-9]/g, '');
+                    return `HVC-${cleanSite}-${code}-${seqPadded}`;
+                } else if (format === 'slash-mmyy') {
+                    return `HVC/${code}/${monthStr}${shortYear}/${seqPadded}`;
+                } else {
+                    return `HVC/${code}/${yearStr}/${seqPadded}`;
                 }
-                return `HVC/${code}/${yearFull}/${seq}`;
             }
 
-            // Update Sequence Input based on selected Category
+            // Sync sequence number & site input visibility when category changes
             function syncSequenceForCategory() {
                 const selectedOption = docCategory.options[docCategory.selectedIndex];
-                const code = selectedOption.value;
-                const formatType = selectedOption.getAttribute('data-format');
+                const format = selectedOption.getAttribute('data-format');
+                const code = docCategory.value;
 
-                // Toggle Site Code input visibility
-                if (formatType === 'dash-site') {
+                if (format === 'dash-site') {
                     siteCodeContainer.classList.remove('hidden');
                 } else {
                     siteCodeContainer.classList.add('hidden');
                 }
 
-                // Load saved next sequence for this document type
-                const nextSeq = sequences[code] || 1;
-                seqNumInput.value = nextSeq;
+                seqNumInput.value = sequences[code] || 1;
                 updatePreview();
             }
 
             // Update Live Preview
             function updatePreview() {
                 livePreview.textContent = buildReferenceString();
+                if (expiryDateInput.value) {
+                    previewExpiryBadge.classList.remove('hidden');
+                    previewExpiryBadge.innerHTML = `<i class="fa-regular fa-clock text-amber-400 mr-1"></i>Valid until <span class="text-slate-200 font-semibold">${expiryDateInput.value}</span>`;
+                } else {
+                    previewExpiryBadge.classList.add('hidden');
+                }
+            }
+
+            // Helper: Calculate Expiry Status Badge
+            function getExpiryStatusHtml(expiryStr) {
+                if (!expiryStr) {
+                    return `<span class="text-xs text-slate-400">No Expiry</span>`;
+                }
+                const now = new Date();
+                now.setHours(0, 0, 0, 0);
+                const exp = new Date(expiryStr + 'T00:00:00');
+                const diffDays = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
+
+                if (diffDays < 0) {
+                    return `<div class="flex flex-col"><span class="text-xs font-medium text-slate-600">${expiryStr}</span><span class="inline-flex w-fit items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 mt-0.5">EXPIRED</span></div>`;
+                } else if (diffDays <= 7) {
+                    return `<div class="flex flex-col"><span class="text-xs font-medium text-slate-600">${expiryStr}</span><span class="inline-flex w-fit items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 mt-0.5">EXPIRES IN ${diffDays}D</span></div>`;
+                } else {
+                    return `<div class="flex flex-col"><span class="text-xs font-medium text-slate-600">${expiryStr}</span><span class="inline-flex w-fit items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 mt-0.5">ACTIVE</span></div>`;
+                }
             }
 
             // Render Table Logs
@@ -337,6 +399,7 @@
                     tr.innerHTML = `
                         <td class="py-3 px-4 mono-font font-bold text-slate-800 whitespace-nowrap">${item.ref}</td>
                         <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${item.date}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">${getExpiryStatusHtml(item.expiry)}</td>
                         <td class="py-3 px-4">
                             <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">
                                 ${item.code}
@@ -344,10 +407,10 @@
                         </td>
                         <td class="py-3 px-4 text-slate-700 max-w-[180px] truncate" title="${item.subject}">${item.subject || '-'}</td>
                         <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-                            <button onclick="copyLogRef('${item.ref}')" class="text-slate-400 hover:text-amber-600 p-1 transition" title="Copy Reference">
+                            <button type="button" data-copy-ref="${item.ref}" class="copy-row-btn text-slate-400 hover:text-amber-600 p-1 transition" title="Copy Reference">
                                 <i class="fa-regular fa-copy"></i>
                             </button>
-                            <button onclick="deleteLogItem(${index})" class="text-slate-400 hover:text-rose-600 p-1 transition" title="Delete Entry">
+                            <button type="button" data-del-idx="${index}" class="del-row-btn text-slate-400 hover:text-rose-600 p-1 transition" title="Delete Entry">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
                         </td>
@@ -356,34 +419,64 @@
                 });
             }
 
-            // Global handlers for inline table buttons
-            window.copyLogRef = (ref) => copyText(ref);
-            window.deleteLogItem = (index) => {
-                logs.splice(index, 1);
-                localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
-                renderLogs();
-            };
+            // Delegated Table Row Actions
+            logTableBody.addEventListener('click', (e) => {
+                const copyBtnEl = e.target.closest('.copy-row-btn');
+                if (copyBtnEl) {
+                    copyText(copyBtnEl.getAttribute('data-copy-ref'));
+                    return;
+                }
+                const delBtnEl = e.target.closest('.del-row-btn');
+                if (delBtnEl) {
+                    const idx = parseInt(delBtnEl.getAttribute('data-del-idx'), 10);
+                    logs.splice(idx, 1);
+                    localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
+                    renderLogs();
+                    showToast('Entry removed from log.');
+                }
+            });
 
-            // Event Listeners
+            // Input Event Listeners
             docCategory.addEventListener('change', syncSequenceForCategory);
             siteCodeInput.addEventListener('input', updatePreview);
             docDateInput.addEventListener('change', updatePreview);
             seqNumInput.addEventListener('input', updatePreview);
+            expiryDateInput.addEventListener('change', updatePreview);
 
+            // Quick Expiry Preset Buttons (+15d, +30d, None)
+            document.querySelectorAll('.expiry-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const days = parseInt(btn.getAttribute('data-days'), 10);
+                    if (days === 0) {
+                        expiryDateInput.value = '';
+                    } else {
+                        const baseDate = docDateInput.value ? new Date(docDateInput.value + 'T00:00:00') : new Date();
+                        baseDate.setDate(baseDate.getDate() + days);
+                        const ey = baseDate.getFullYear();
+                        const em = String(baseDate.getMonth() + 1).padStart(2, '0');
+                        const ed = String(baseDate.getDate()).padStart(2, '0');
+                        expiryDateInput.value = `${ey}-${em}-${ed}`;
+                    }
+                    updatePreview();
+                });
+            });
+
+            // Copy Only Button
             copyBtn.addEventListener('click', () => {
                 copyText(buildReferenceString());
             });
 
+            // Form Submit: Generate, Log & Auto-Increment
             refForm.addEventListener('submit', (e) => {
                 e.preventDefault();
                 const refString = buildReferenceString();
                 const code = docCategory.value;
-                const currentSeq = parseInt(seqNumInput.value) || 1;
+                const currentSeq = parseInt(seqNumInput.value, 10) || 1;
 
-                // Add to log
                 const newEntry = {
                     ref: refString,
                     date: docDateInput.value,
+                    expiry: expiryDateInput.value || null,
                     code: code,
                     subject: issuedToInput.value.trim() || 'General'
                 };
@@ -395,7 +488,6 @@
                 localStorage.setItem(STORAGE_SEQ_KEY, JSON.stringify(sequences));
                 seqNumInput.value = sequences[code];
 
-                // Clear subject input & update UI
                 issuedToInput.value = '';
                 updatePreview();
                 renderLogs();
@@ -408,10 +500,11 @@
                     showToast('No logs available to export.');
                     return;
                 }
-                const headers = ['Reference Number', 'Date', 'Document Type', 'Issued To / Subject'];
+                const headers = ['Reference Number', 'Date', 'Expiry Date', 'Document Type', 'Issued To / Subject'];
                 const rows = logs.map(l => [
                     `"${l.ref}"`,
                     `"${l.date}"`,
+                    `"${l.expiry || 'No Expiry'}"`,
                     `"${l.code}"`,
                     `"${(l.subject || '').replace(/"/g, '""')}"`
                 ]);
@@ -419,34 +512,40 @@
                 const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
-                link.setAttribute('href', url);
-                link.setAttribute('download', `HVC_Reference_Log_${yyyy}-${mm}-${dd}.csv`);
+                link.href = url;
+                link.download = `HVC_Reference_Log_${docDateInput.value}.csv`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showToast('CSV register exported!');
             });
 
-            // Clear Log (Two-step inline confirmation without confirm())
-            let clearPending = false;
+            // Clear Log Modal Handlers
             clearLogBtn.addEventListener('click', () => {
-                if (!clearPending) {
-                    clearPending = true;
-                    clearLogBtn.innerHTML = '<i class="fa-solid fa-exclamation"></i> Click again to confirm';
-                    setTimeout(() => {
-                        clearPending = false;
-                        clearLogBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Clear';
-                    }, 3000);
-                } else {
-                    logs = [];
-                    localStorage.removeItem(STORAGE_LOGS_KEY);
-                    renderLogs();
-                    clearPending = false;
-                    clearLogBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i> Clear';
-                    showToast('Reference log cleared.');
+                if (logs.length === 0) {
+                    showToast('Log is already empty.');
+                    return;
                 }
+                confirmModal.classList.remove('hidden');
+                confirmModal.classList.add('flex');
             });
 
-            // Initial Boot
+            cancelClearBtn.addEventListener('click', () => {
+                confirmModal.classList.add('hidden');
+                confirmModal.classList.remove('flex');
+            });
+
+            confirmClearBtn.addEventListener('click', () => {
+                logs = [];
+                localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
+                renderLogs();
+                confirmModal.classList.add('hidden');
+                confirmModal.classList.remove('flex');
+                showToast('Register log cleared.');
+            });
+
+            // Initial boot
             syncSequenceForCategory();
             renderLogs();
         });
