@@ -1,554 +1,581 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>High Vision Construction | Reference Number Generator</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
-        
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-        }
-        
-        .mono-font {
-            font-family: 'JetBrains Mono', monospace;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Dad — Civil Engineer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #040714;
+      --bg-2: #0a142f;
+      --orb-1: rgba(56, 189, 248, 0.28);
+      --orb-2: rgba(99, 102, 241, 0.24);
+      --orb-3: rgba(14, 165, 233, 0.18);
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+    }
 
-        /* Custom subtle scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 3px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-    </style>
+    body.celebrate-bg {
+      --bg-1: #160924;
+      --bg-2: #2d133b;
+      --orb-1: rgba(251, 191, 36, 0.38);
+      --orb-2: rgba(244, 114, 182, 0.30);
+      --orb-3: rgba(56, 189, 248, 0.26);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background: radial-gradient(circle at top left, var(--bg-2), var(--bg-1) 70%);
+      transition: background 1.4s ease;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+    }
+
+    /* Animated shifting aurora background */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      transition: background 1.4s ease, transform 1.4s ease;
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 520px;
+      height: 520px;
+      background: var(--orb-1);
+      top: -120px;
+      left: -100px;
+    }
+
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      background: var(--orb-2);
+      bottom: -140px;
+      right: -100px;
+      animation-delay: -6s;
+    }
+
+    .orb-3 {
+      width: 360px;
+      height: 360px;
+      background: var(--orb-3);
+      top: 40%;
+      left: 55%;
+      animation-delay: -11s;
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(50px, -40px) scale(1.15); }
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .glass-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 580px;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      padding: 36px 32px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+      transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 20px 0 26px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24);
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    h1, h2 {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    .question-title {
+      font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+      line-height: 1.35;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 22px;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.22s ease;
+    }
+
+    .opt-btn:hover {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .opt-btn.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: #fb7185;
+      animation: shake 0.35s ease;
+    }
+
+    .opt-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7dd3fc;
+      flex-shrink: 0;
+    }
+
+    .hint-box {
+      margin-top: 16px;
+      font-size: 13.5px;
+      color: #fda4af;
+      min-height: 20px;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Surprise Reveal View */
+    .hidden {
+      display: none !important;
+    }
+
+    .surprise-view {
+      text-align: center;
+      animation: revealUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 18px 0 12px;
+      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 45%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 3s ease-in-out infinite alternate;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .tribute-note {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 18px;
+      padding: 20px 22px;
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: #f1f5f9;
+      margin-bottom: 24px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .primary-btn {
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 10px 28px rgba(251, 191, 36, 0.35);
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(251, 191, 36, 0.5);
+    }
+
+    .ghost-btn {
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .ghost-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .bridge-icon {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(56, 189, 248, 0.15));
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      display: grid;
+      place-items: center;
+      animation: floatIcon 3s ease-in-out infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    @keyframes revealUp {
+      0% { opacity: 0; transform: translateY(24px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes shimmer {
+      0% { filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.25)); }
+      100% { filter: drop-shadow(0 0 26px rgba(251, 191, 36, 0.6)); }
+    }
+  </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body>
+  <div class="aurora">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
 
-    <!-- Top Navigation / Brand Header -->
-    <header class="bg-slate-900 text-white shadow-lg border-b-4 border-amber-500">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div class="flex items-center space-x-3">
-                <div class="bg-amber-500 text-slate-900 p-2.5 rounded-lg font-bold text-xl shadow-inner">
-                    <i class="fa-solid fa-helmet-safety"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight">HIGH VISION CONSTRUCTION</h1>
-                    <p class="text-xs text-slate-400 uppercase tracking-widest font-medium">Official Document Reference Generator</p>
-                </div>
-            </div>
-            <div class="flex items-center space-x-3 text-sm">
-                <span class="bg-slate-800 text-amber-400 px-3 py-1.5 rounded-full border border-slate-700 font-medium">
-                    <i class="fa-regular fa-calendar mr-1.5"></i><span id="headerDate"></span>
-                </span>
-            </div>
-        </div>
-    </header>
+  <canvas id="fxCanvas"></canvas>
 
-    <!-- Main Workspace -->
-    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            
-            <!-- Left Column: Generator Controls -->
-            <div class="lg:col-span-5 space-y-6">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-                    <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center">
-                        <i class="fa-solid fa-sliders text-amber-500 mr-2"></i> Configure Reference
-                    </h2>
+  <main class="glass-card">
+    <!-- Quiz Stage -->
+    <section id="quizView">
+      <div class="pill" id="stepBadge">Blueprint Check • 1 of 3</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
 
-                    <form id="refForm" class="space-y-4">
-                        <!-- Document Category -->
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">Document Category</label>
-                            <select id="docCategory" class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
-                                <optgroup label="Official & Administration">
-                                    <option value="LTR" data-format="slash-year">General Official Letter (LTR)</option>
-                                    <option value="ADM" data-format="slash-year">Office Memo / Notice (ADM)</option>
-                                    <option value="HR" data-format="slash-year">HR / Offer / Experience Letter (HR)</option>
-                                </optgroup>
-                                <optgroup label="Finance & Commercial">
-                                    <option value="QTN" data-format="slash-mmyy">Quotation / BOQ Estimate (QTN)</option>
-                                    <option value="INV" data-format="slash-mmyy">Tax Invoice / Payment Bill (INV)</option>
-                                    <option value="WO" data-format="slash-year">Work Order / Sub-Contract (WO)</option>
-                                    <option value="PO" data-format="slash-mmyy">Purchase Order (PO)</option>
-                                    <option value="RCP" data-format="slash-mmyy">Payment Receipt (RCP)</option>
-                                </optgroup>
-                                <optgroup label="Construction Site & Engineering">
-                                    <option value="SI" data-format="dash-site">Site Instruction (SI)</option>
-                                    <option value="RFI" data-format="dash-site">Request for Information (RFI)</option>
-                                    <option value="SUB" data-format="dash-site">Material Submittal (SUB)</option>
-                                    <option value="WIR" data-format="dash-site">Work Inspection Request (WIR)</option>
-                                </optgroup>
-                            </select>
-                        </div>
+      <h1 class="question-title" id="questionText"></h1>
+      <div class="options" id="optionsList"></div>
+      <p class="hint-box" id="hintBox"></p>
+    </section>
 
-                        <!-- Project / Site Code (Conditional visibility for Site docs) -->
-                        <div id="siteCodeContainer" class="hidden">
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">
-                                Project / Site Code <span class="text-xs font-normal text-slate-500">(e.g., RWP01, ISB02)</span>
-                            </label>
-                            <input type="text" id="siteCode" value="RWP01" maxlength="10" placeholder="SITE" 
-                                class="w-full uppercase rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
-                        </div>
+    <!-- Grand Surprise Reveal Stage -->
+    <section id="surpriseView" class="surprise-view hidden">
+      <div class="bridge-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 18h20" />
+          <path d="M4 18V8l4 10" />
+          <path d="M20 18V8l-4 10" />
+          <path d="M4 8c4 4 12 4 16 0" />
+          <path d="M12 11v7" />
+        </svg>
+      </div>
 
-                        <!-- Date & Sequence Row -->
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-1">Document Date</label>
-                                <input type="date" id="docDate" 
-                                    class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-1">Sequence No.</label>
-                                <input type="number" id="seqNum" min="1" max="99999" value="1" 
-                                    class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
-                            </div>
-                        </div>
+      <h1 class="hero-title">Happy Father's Day!</h1>
+      <p class="hero-sub">To the Greatest Civil Engineer & Our Family's Pillar</p>
 
-                        <!-- Expiry / Validity Period -->
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <label class="block text-sm font-semibold text-slate-700">Expiry Date <span class="text-xs font-normal text-slate-500">(Optional)</span></label>
-                                <div class="flex gap-1.5">
-                                    <button type="button" data-days="15" class="expiry-preset text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-2 py-0.5 rounded border border-slate-200 transition">+15d</button>
-                                    <button type="button" data-days="30" class="expiry-preset text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 px-2 py-0.5 rounded border border-slate-200 transition">+30d</button>
-                                    <button type="button" data-days="0" class="expiry-preset text-[11px] bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 px-2 py-0.5 rounded border border-slate-200 transition">None</button>
-                                </div>
-                            </div>
-                            <input type="date" id="expiryDate" 
-                                class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
-                        </div>
+      <div class="tribute-note">
+        You spend your life designing bridges, roads, and foundations strong enough to carry the world.
+        Yet your greatest masterpiece is the life you built for us—anchored in love, patience, and unbreakable strength.
+      </div>
 
-                        <!-- Recipient / Project Note for Logging -->
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">
-                                Issued To / Subject <span class="text-xs font-normal text-slate-500">(For your log)</span>
-                            </label>
-                            <input type="text" id="issuedTo" placeholder="e.g., Bahria Town Phase 8 / Mr. Ahmed" 
-                                class="w-full rounded-xl border-slate-300 bg-slate-50 border px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none transition">
-                        </div>
+      <div class="btn-row">
+        <button class="primary-btn" id="replayBtn" type="button">Launch Fireworks Again</button>
+        <button class="ghost-btn" id="resetBtn" type="button">Play Again</button>
+      </div>
+    </section>
+  </main>
 
-                        <!-- Live Preview Box -->
-                        <div class="bg-slate-900 rounded-xl p-4 text-center border border-slate-800 mt-4">
-                            <span class="text-xs uppercase tracking-wider text-slate-400 block mb-1">Live Reference Preview</span>
-                            <div id="livePreview" class="mono-font text-xl sm:text-2xl font-bold text-amber-400 tracking-wide select-all">
-                                HVC/LTR/2026/001
-                            </div>
-                            <div id="previewExpiryBadge" class="mt-1.5 text-xs text-slate-400 hidden"></div>
-                        </div>
+  <script>
+    const questions = [
+      {
+        q: "Which hidden part of a skyscraper does the hardest work underground—just like a father?",
+        options: [
+          "The rooftop antenna",
+          "Deep pile foundations anchored in bedrock",
+          "The lobby chandelier",
+          "Exterior glass panels"
+        ],
+        answer: 1,
+        hint: "Hint: It’s what keeps everything standing tall from below the surface."
+      },
+      {
+        q: "Which material pairs strong concrete with flexible steel—just like a dad who is both firm and caring?",
+        options: [
+          "Reinforced Cement Concrete (RCC)",
+          "Hollow plastic",
+          "Dry sand",
+          "Cardboard"
+        ],
+        answer: 0,
+        hint: "Hint: Civil engineers use steel rebar inside concrete."
+      },
+      {
+        q: "In civil engineering, what is the Factor of Safety of a father’s love for his family?",
+        options: [
+          "0.5 (barely holding)",
+          "1.0 (just enough)",
+          "Infinity (∞) — Built to never fail",
+          "Only on sunny days"
+        ],
+        answer: 2,
+        hint: "Hint: A dad’s support has zero limits!"
+      }
+    ];
 
-                        <!-- Action Buttons -->
-                        <div class="grid grid-cols-2 gap-3 pt-2">
-                            <button type="button" id="copyBtn" 
-                                class="flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 px-4 rounded-xl border border-slate-300 transition active:scale-95">
-                                <i class="fa-regular fa-copy"></i> Copy Only
-                            </button>
-                            <button type="submit" 
-                                class="flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2.5 px-4 rounded-xl shadow-sm transition active:scale-95">
-                                <i class="fa-solid fa-plus"></i> Generate & Log
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+    let index = 0;
+    let locked = false;
 
-            <!-- Right Column: Generated Log & Export -->
-            <div class="lg:col-span-7 flex flex-col">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex-grow flex flex-col">
-                    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-                        <div>
-                            <h2 class="text-lg font-bold text-slate-900 flex items-center">
-                                <i class="fa-solid fa-list-check text-amber-500 mr-2"></i> Reference Register Log
-                            </h2>
-                            <p class="text-xs text-slate-500">Saved automatically in your browser's local storage</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button id="exportCsvBtn" class="text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-file-csv"></i> Export CSV
-                            </button>
-                            <button id="clearLogBtn" class="text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-trash-can"></i> Clear
-                            </button>
-                        </div>
-                    </div>
+    const quizView = document.getElementById('quizView');
+    const surpriseView = document.getElementById('surpriseView');
+    const stepBadge = document.getElementById('stepBadge');
+    const progressFill = document.getElementById('progressFill');
+    const questionText = document.getElementById('questionText');
+    const optionsList = document.getElementById('optionsList');
+    const hintBox = document.getElementById('hintBox');
+    const replayBtn = document.getElementById('replayBtn');
+    const resetBtn = document.getElementById('resetBtn');
 
-                    <!-- Table Container -->
-                    <div class="overflow-x-auto flex-grow border border-slate-200 rounded-xl">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-semibold">
-                                    <th class="py-3 px-4">Reference No.</th>
-                                    <th class="py-3 px-4">Date</th>
-                                    <th class="py-3 px-4">Expiry / Status</th>
-                                    <th class="py-3 px-4">Type</th>
-                                    <th class="py-3 px-4">Issued To / Subject</th>
-                                    <th class="py-3 px-4 text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="logTableBody" class="divide-y divide-slate-100 text-sm">
-                                <!-- Rows injected via JS -->
-                            </tbody>
-                        </table>
-                        
-                        <!-- Empty State -->
-                        <div id="emptyState" class="py-12 text-center text-slate-400">
-                            <i class="fa-regular fa-folder-open text-3xl mb-2 block text-slate-300"></i>
-                            <p class="text-sm font-medium text-slate-500">No reference numbers generated yet.</p>
-                            <p class="text-xs mt-1">Click "Generate & Log" to record and auto-increment your sequence.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    // Subtle shifting background hues per question
+    const stageThemes = [
+      { b1: '#040714', b2: '#0a142f', o1: 'rgba(56, 189, 248, 0.28)', o2: 'rgba(99, 102, 241, 0.24)' },
+      { b1: '#06121e', b2: '#0f2942', o1: 'rgba(20, 184, 166, 0.28)', o2: 'rgba(56, 189, 248, 0.26)' },
+      { b1: '#0f1029', b2: '#1e1b4b', o1: 'rgba(168, 85, 247, 0.30)', o2: 'rgba(251, 191, 36, 0.22)' }
+    ];
 
-        </div>
-    </main>
+    function applyTheme(i) {
+      const t = stageThemes[i % stageThemes.length];
+      document.documentElement.style.setProperty('--bg-1', t.b1);
+      document.documentElement.style.setProperty('--bg-2', t.b2);
+      document.documentElement.style.setProperty('--orb-1', t.o1);
+      document.documentElement.style.setProperty('--orb-2', t.o2);
+    }
 
-    <!-- Custom Confirmation Modal (Replaces window.confirm) -->
-    <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
-            <div class="flex items-center gap-3 text-rose-600 mb-3">
-                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
-                <h3 class="text-lg font-bold text-slate-900">Clear Register Log?</h3>
-            </div>
-            <p class="text-sm text-slate-600 mb-6">This will delete all saved reference logs from this browser. Your sequence counters will remain intact.</p>
-            <div class="flex justify-end gap-2">
-                <button id="cancelClearBtn" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
-                <button id="confirmClearBtn" class="px-4 py-2 text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition">Yes, Clear All</button>
-            </div>
-        </div>
-    </div>
+    function renderQuestion() {
+      locked = false;
+      applyTheme(index);
+      const item = questions[index];
+      stepBadge.textContent = `Blueprint Check • ${index + 1} of ${questions.length}`;
+      progressFill.style.width = `${((index) / questions.length) * 100}%`;
+      questionText.textContent = item.q;
+      hintBox.textContent = '';
+      optionsList.innerHTML = '';
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
-        <i class="fa-solid fa-circle-check text-emerald-400"></i>
-        <span id="toastMsg" class="text-sm font-medium">Copied to clipboard!</span>
-    </div>
+      item.options.forEach((text, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="opt-key">${String.fromCharCode(65 + i)}</span><span>${text}</span>`;
+        btn.addEventListener('click', () => handleAnswer(btn, i));
+        optionsList.appendChild(btn);
+      });
+    }
 
-    <script>
-        /**
-         * High Vision Construction - Reference Number Generator Logic
-         * Built for offline & static hosting (GitHub Pages) with LocalStorage persistence.
-         */
-        document.addEventListener('DOMContentLoaded', () => {
-            // Storage Keys
-            const STORAGE_LOGS_KEY = 'hvc_ref_logs_v2';
-            const STORAGE_SEQ_KEY = 'hvc_ref_sequences_v2';
+    function handleAnswer(btn, choice) {
+      if (locked) return;
+      const item = questions[index];
 
-            // DOM Elements
-            const docCategory = document.getElementById('docCategory');
-            const siteCodeContainer = document.getElementById('siteCodeContainer');
-            const siteCodeInput = document.getElementById('siteCode');
-            const docDateInput = document.getElementById('docDate');
-            const seqNumInput = document.getElementById('seqNum');
-            const expiryDateInput = document.getElementById('expiryDate');
-            const previewExpiryBadge = document.getElementById('previewExpiryBadge');
-            const issuedToInput = document.getElementById('issuedTo');
-            const livePreview = document.getElementById('livePreview');
-            const refForm = document.getElementById('refForm');
-            const copyBtn = document.getElementById('copyBtn');
-            const logTableBody = document.getElementById('logTableBody');
-            const emptyState = document.getElementById('emptyState');
-            const exportCsvBtn = document.getElementById('exportCsvBtn');
-            const clearLogBtn = document.getElementById('clearLogBtn');
-            const confirmModal = document.getElementById('confirmModal');
-            const cancelClearBtn = document.getElementById('cancelClearBtn');
-            const confirmClearBtn = document.getElementById('confirmClearBtn');
-            const headerDate = document.getElementById('headerDate');
-            const toast = document.getElementById('toast');
-            const toastMsg = document.getElementById('toastMsg');
+      if (choice === item.answer) {
+        locked = true;
+        btn.classList.add('correct');
+        hintBox.style.color = '#6ee7b7';
+        hintBox.textContent = '✓ Verified! Advancing...';
+        burst(window.innerWidth / 2, window.innerHeight * 0.45, 32);
 
-            // State initialization
-            let logs = [];
-            let sequences = {};
-            try {
-                logs = JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY)) || [];
-                sequences = JSON.parse(localStorage.getItem(STORAGE_SEQ_KEY)) || {};
-            } catch (e) {
-                logs = [];
-                sequences = {};
-            }
+        setTimeout(() => {
+          index++;
+          if (index < questions.length) {
+            renderQuestion();
+          } else {
+            revealSurprise();
+          }
+        }, 700);
+      } else {
+        btn.classList.remove('wrong');
+        void btn.offsetWidth;
+        btn.classList.add('wrong');
+        hintBox.style.color = '#fda4af';
+        hintBox.textContent = item.hint;
+      }
+    }
 
-            // Initialize Today's Date
-            const today = new Date();
-            const yyyy = today.getFullYear();
-            const mm = String(today.getMonth() + 1).padStart(2, '0');
-            const dd = String(today.getDate()).padStart(2, '0');
-            docDateInput.value = `${yyyy}-${mm}-${dd}`;
-            headerDate.textContent = today.toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric'
-            });
+    function revealSurprise() {
+      progressFill.style.width = '100%';
+      quizView.classList.add('hidden');
+      surpriseView.classList.remove('hidden');
+      document.body.classList.add('celebrate-bg');
+      launchGrandFireworks();
+    }
 
-            // Show Toast Message
-            let toastTimer;
-            function showToast(message) {
-                toastMsg.textContent = message;
-                toast.classList.remove('translate-y-20', 'opacity-0');
-                clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => {
-                    toast.classList.add('translate-y-20', 'opacity-0');
-                }, 2600);
-            }
+    replayBtn.addEventListener('click', launchGrandFireworks);
+    resetBtn.addEventListener('click', () => {
+      index = 0;
+      document.body.classList.remove('celebrate-bg');
+      surpriseView.classList.add('hidden');
+      quizView.classList.remove('hidden');
+      renderQuestion();
+    });
 
-            // Copy text reliably (works in iFrames and offline files)
-            function copyText(text) {
-                const tempInput = document.createElement('textarea');
-                tempInput.value = text;
-                document.body.appendChild(tempInput);
-                tempInput.select();
-                try {
-                    document.execCommand('copy');
-                    showToast(`Copied: ${text}`);
-                } catch (err) {
-                    showToast('Unable to copy automatically.');
-                }
-                document.body.removeChild(tempInput);
-            }
+    // Live Canvas Fireworks Engine
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
 
-            // Build formatted Reference Number string
-            function buildReferenceString() {
-                const selectedOption = docCategory.options[docCategory.selectedIndex];
-                const code = docCategory.value;
-                const format = selectedOption.getAttribute('data-format');
-                const dateVal = docDateInput.value || `${yyyy}-${mm}-${dd}`;
-                const [yearStr, monthStr] = dateVal.split('-');
-                const shortYear = yearStr ? yearStr.slice(-2) : String(yyyy).slice(-2);
-                const seqPadded = String(Math.max(1, parseInt(seqNumInput.value, 10) || 1)).padStart(3, '0');
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
 
-                if (format === 'dash-site') {
-                    const cleanSite = (siteCodeInput.value.trim().toUpperCase() || 'SITE').replace(/[^A-Z0-9]/g, '');
-                    return `HVC-${cleanSite}-${code}-${seqPadded}`;
-                } else if (format === 'slash-mmyy') {
-                    return `HVC/${code}/${monthStr}${shortYear}/${seqPadded}`;
-                } else {
-                    return `HVC/${code}/${yearStr}/${seqPadded}`;
-                }
-            }
-
-            // Sync sequence number & site input visibility when category changes
-            function syncSequenceForCategory() {
-                const selectedOption = docCategory.options[docCategory.selectedIndex];
-                const format = selectedOption.getAttribute('data-format');
-                const code = docCategory.value;
-
-                if (format === 'dash-site') {
-                    siteCodeContainer.classList.remove('hidden');
-                } else {
-                    siteCodeContainer.classList.add('hidden');
-                }
-
-                seqNumInput.value = sequences[code] || 1;
-                updatePreview();
-            }
-
-            // Update Live Preview
-            function updatePreview() {
-                livePreview.textContent = buildReferenceString();
-                if (expiryDateInput.value) {
-                    previewExpiryBadge.classList.remove('hidden');
-                    previewExpiryBadge.innerHTML = `<i class="fa-regular fa-clock text-amber-400 mr-1"></i>Valid until <span class="text-slate-200 font-semibold">${expiryDateInput.value}</span>`;
-                } else {
-                    previewExpiryBadge.classList.add('hidden');
-                }
-            }
-
-            // Helper: Calculate Expiry Status Badge
-            function getExpiryStatusHtml(expiryStr) {
-                if (!expiryStr) {
-                    return `<span class="text-xs text-slate-400">No Expiry</span>`;
-                }
-                const now = new Date();
-                now.setHours(0, 0, 0, 0);
-                const exp = new Date(expiryStr + 'T00:00:00');
-                const diffDays = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
-
-                if (diffDays < 0) {
-                    return `<div class="flex flex-col"><span class="text-xs font-medium text-slate-600">${expiryStr}</span><span class="inline-flex w-fit items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-700 mt-0.5">EXPIRED</span></div>`;
-                } else if (diffDays <= 7) {
-                    return `<div class="flex flex-col"><span class="text-xs font-medium text-slate-600">${expiryStr}</span><span class="inline-flex w-fit items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 mt-0.5">EXPIRES IN ${diffDays}D</span></div>`;
-                } else {
-                    return `<div class="flex flex-col"><span class="text-xs font-medium text-slate-600">${expiryStr}</span><span class="inline-flex w-fit items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 mt-0.5">ACTIVE</span></div>`;
-                }
-            }
-
-            // Render Table Logs
-            function renderLogs() {
-                logTableBody.innerHTML = '';
-                if (logs.length === 0) {
-                    emptyState.classList.remove('hidden');
-                    return;
-                }
-                emptyState.classList.add('hidden');
-
-                logs.forEach((item, index) => {
-                    const tr = document.createElement('tr');
-                    tr.className = 'hover:bg-slate-50 transition';
-                    tr.innerHTML = `
-                        <td class="py-3 px-4 mono-font font-bold text-slate-800 whitespace-nowrap">${item.ref}</td>
-                        <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${item.date}</td>
-                        <td class="py-3 px-4 whitespace-nowrap">${getExpiryStatusHtml(item.expiry)}</td>
-                        <td class="py-3 px-4">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">
-                                ${item.code}
-                            </span>
-                        </td>
-                        <td class="py-3 px-4 text-slate-700 max-w-[180px] truncate" title="${item.subject}">${item.subject || '-'}</td>
-                        <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
-                            <button type="button" data-copy-ref="${item.ref}" class="copy-row-btn text-slate-400 hover:text-amber-600 p-1 transition" title="Copy Reference">
-                                <i class="fa-regular fa-copy"></i>
-                            </button>
-                            <button type="button" data-del-idx="${index}" class="del-row-btn text-slate-400 hover:text-rose-600 p-1 transition" title="Delete Entry">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </td>
-                    `;
-                    logTableBody.appendChild(tr);
-                });
-            }
-
-            // Delegated Table Row Actions
-            logTableBody.addEventListener('click', (e) => {
-                const copyBtnEl = e.target.closest('.copy-row-btn');
-                if (copyBtnEl) {
-                    copyText(copyBtnEl.getAttribute('data-copy-ref'));
-                    return;
-                }
-                const delBtnEl = e.target.closest('.del-row-btn');
-                if (delBtnEl) {
-                    const idx = parseInt(delBtnEl.getAttribute('data-del-idx'), 10);
-                    logs.splice(idx, 1);
-                    localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
-                    renderLogs();
-                    showToast('Entry removed from log.');
-                }
-            });
-
-            // Input Event Listeners
-            docCategory.addEventListener('change', syncSequenceForCategory);
-            siteCodeInput.addEventListener('input', updatePreview);
-            docDateInput.addEventListener('change', updatePreview);
-            seqNumInput.addEventListener('input', updatePreview);
-            expiryDateInput.addEventListener('change', updatePreview);
-
-            // Quick Expiry Preset Buttons (+15d, +30d, None)
-            document.querySelectorAll('.expiry-preset').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const days = parseInt(btn.getAttribute('data-days'), 10);
-                    if (days === 0) {
-                        expiryDateInput.value = '';
-                    } else {
-                        const baseDate = docDateInput.value ? new Date(docDateInput.value + 'T00:00:00') : new Date();
-                        baseDate.setDate(baseDate.getDate() + days);
-                        const ey = baseDate.getFullYear();
-                        const em = String(baseDate.getMonth() + 1).padStart(2, '0');
-                        const ed = String(baseDate.getDate()).padStart(2, '0');
-                        expiryDateInput.value = `${ey}-${em}-${ed}`;
-                    }
-                    updatePreview();
-                });
-            });
-
-            // Copy Only Button
-            copyBtn.addEventListener('click', () => {
-                copyText(buildReferenceString());
-            });
-
-            // Form Submit: Generate, Log & Auto-Increment
-            refForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const refString = buildReferenceString();
-                const code = docCategory.value;
-                const currentSeq = parseInt(seqNumInput.value, 10) || 1;
-
-                const newEntry = {
-                    ref: refString,
-                    date: docDateInput.value,
-                    expiry: expiryDateInput.value || null,
-                    code: code,
-                    subject: issuedToInput.value.trim() || 'General'
-                };
-                logs.unshift(newEntry);
-                localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
-
-                // Auto-increment sequence for this document type
-                sequences[code] = currentSeq + 1;
-                localStorage.setItem(STORAGE_SEQ_KEY, JSON.stringify(sequences));
-                seqNumInput.value = sequences[code];
-
-                issuedToInput.value = '';
-                updatePreview();
-                renderLogs();
-                copyText(refString);
-            });
-
-            // Export CSV
-            exportCsvBtn.addEventListener('click', () => {
-                if (logs.length === 0) {
-                    showToast('No logs available to export.');
-                    return;
-                }
-                const headers = ['Reference Number', 'Date', 'Expiry Date', 'Document Type', 'Issued To / Subject'];
-                const rows = logs.map(l => [
-                    `"${l.ref}"`,
-                    `"${l.date}"`,
-                    `"${l.expiry || 'No Expiry'}"`,
-                    `"${l.code}"`,
-                    `"${(l.subject || '').replace(/"/g, '""')}"`
-                ]);
-                const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = `HVC_Reference_Log_${docDateInput.value}.csv`;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(url);
-                showToast('CSV register exported!');
-            });
-
-            // Clear Log Modal Handlers
-            clearLogBtn.addEventListener('click', () => {
-                if (logs.length === 0) {
-                    showToast('Log is already empty.');
-                    return;
-                }
-                confirmModal.classList.remove('hidden');
-                confirmModal.classList.add('flex');
-            });
-
-            cancelClearBtn.addEventListener('click', () => {
-                confirmModal.classList.add('hidden');
-                confirmModal.classList.remove('flex');
-            });
-
-            confirmClearBtn.addEventListener('click', () => {
-                logs = [];
-                localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
-                renderLogs();
-                confirmModal.classList.add('hidden');
-                confirmModal.classList.remove('flex');
-                showToast('Register log cleared.');
-            });
-
-            // Initial boot
-            syncSequenceForCategory();
-            renderLogs();
+    function burst(x, y, count = 55) {
+      const palette = ['#fbbf24', '#38bdf8', '#f472b6', '#34d399', '#fde68a', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.5 + Math.random() * 5.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.01 + Math.random() * 0.015,
+          size: 2 + Math.random() * 2.5,
+          color: palette[Math.floor(Math.random() * palette.length)]
         });
-    </script>
+      }
+    }
+
+    function launchGrandFireworks() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      burst(w * 0.25, h * 0.30, 65);
+      setTimeout(() => burst(w * 0.75, h * 0.26, 65), 250);
+      setTimeout(() => burst(w * 0.50, h * 0.20, 80), 520);
+      setTimeout(() => burst(w * 0.35, h * 0.42, 55), 820);
+      setTimeout(() => burst(w * 0.65, h * 0.40, 55), 1050);
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter(p => p.alpha > 0);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        p.alpha -= p.decay;
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+    renderQuestion();
+  </script>
 </body>
 </html>
